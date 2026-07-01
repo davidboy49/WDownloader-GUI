@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.dotnet-home/
+.nuget-appdata/
+.nuget-localappdata/
+.nuget-packages/
+artifacts/
+Tools/*.exe
+*.user

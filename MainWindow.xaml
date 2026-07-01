@@ -1,0 +1,261 @@
+<Window x:Class="Dowloader.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Dowloader" Height="760" Width="1180" MinHeight="650" MinWidth="980"
+        Background="#F6F7F9"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <ContextMenu x:Key="DownloadRowMenu">
+            <MenuItem Header="Copy URL" Click="CopyUrl_Click" />
+            <MenuItem Header="Open URL" Click="OpenUrl_Click" />
+            <MenuItem Header="Open Downloaded File" Click="OpenDownloadedFile_Click" />
+            <MenuItem Header="Open Download Folder" Click="OpenDownloadFolder_Click" />
+            <Separator />
+            <MenuItem Header="Retry" Click="Retry_Click" />
+            <MenuItem Header="Remove" Click="RemoveSelected_Click" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <DockPanel LastChildFill="True">
+        <Border DockPanel.Dock="Top" Background="#1F2937" Padding="18,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Dowloader" Foreground="White" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="Bulk social video download manager" Foreground="#CBD5E1" Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Check Tools" Click="CheckTools_Click" />
+                    <Button Content="Update yt-dlp" Click="UpdateYtDlp_Click" />
+                    <Button Content="Fetch Info" Click="FetchInfo_Click" />
+                    <Button Content="Start" Click="Start_Click" />
+                    <Button Content="Pause" Click="Pause_Click" />
+                    <Button Content="Stop" Click="Stop_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Margin="18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Background="White" BorderBrush="#D7DCE2" BorderThickness="1" CornerRadius="6" Padding="14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="Bulk links" FontWeight="SemiBold" Margin="4,0,0,6" />
+                        <TextBox x:Name="LinksTextBox"
+                                 AcceptsReturn="True"
+                                 Height="104"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 AllowDrop="True"
+                                 Drop="LinksTextBox_Drop"
+                                 DragOver="Window_DragOver"
+                                 ToolTip="Paste one or many video URLs." />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Add Links" Click="AddLinks_Click" />
+                            <Button Content="Retry" Click="Retry_Click" />
+                            <Button Content="Remove Selected" Click="RemoveSelected_Click" />
+                            <Button Content="Clear Finished" Click="ClearFinished_Click" />
+                            <Button Content="Clear Queue" Click="ClearQueue_Click" />
+                            <Button Content="Copy URL" Click="CopyUrl_Click" />
+                            <Button Content="Open URL" Click="OpenUrl_Click" />
+                            <Button Content="Open File" Click="OpenDownloadedFile_Click" />
+                            <Button Content="Open Folder" Click="OpenDownloadFolder_Click" />
+                            <Button Content="Import" Click="ImportLinks_Click" />
+                            <Button Content="Export" Click="ExportLinks_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Column="1" Margin="20,0,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Output folder" FontWeight="SemiBold" Margin="4,0,0,6" />
+                        <DockPanel Grid.Row="1">
+                            <Button DockPanel.Dock="Right" Content="Browse" Click="BrowseOutput_Click" />
+                            <Button DockPanel.Dock="Right" Content="Open" Click="OpenOutput_Click" />
+                            <TextBox x:Name="OutputFolderTextBox" />
+                        </DockPanel>
+                        <UniformGrid Grid.Row="2" Columns="7" Margin="0,12,0,0">
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Max minutes" FontWeight="SemiBold" />
+                                <TextBox x:Name="MaxDurationTextBox" />
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Concurrent" FontWeight="SemiBold" />
+                                <TextBox x:Name="ConcurrentTextBox" />
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Cache hours" FontWeight="SemiBold" />
+                                <TextBox x:Name="CacheHoursTextBox" />
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Quality" FontWeight="SemiBold" />
+                                <ComboBox x:Name="QualityComboBox" MinHeight="34">
+                                    <ComboBoxItem Content="Best" />
+                                    <ComboBoxItem Content="1080p" />
+                                    <ComboBoxItem Content="720p" />
+                                    <ComboBoxItem Content="480p" />
+                                    <ComboBoxItem Content="Audio only" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="MB/s limit" FontWeight="SemiBold" />
+                                <TextBox x:Name="SpeedLimitTextBox" ToolTip="0 means unlimited." />
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Max GB" FontWeight="SemiBold" />
+                                <TextBox x:Name="MaxFileSizeTextBox" ToolTip="0 disables the per-video estimated size limit." />
+                            </StackPanel>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="Min free GB" FontWeight="SemiBold" />
+                                <TextBox x:Name="MinimumFreeSpaceTextBox" ToolTip="0 disables the free-space preflight check." />
+                            </StackPanel>
+                        </UniformGrid>
+                        <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="#D7DCE2" BorderThickness="1" CornerRadius="6" Padding="10" Margin="4,12,4,0">
+                            <StackPanel>
+                                <TextBlock Text="Tool health" FontWeight="SemiBold" />
+                                <CheckBox x:Name="AllowPlaylistsCheckBox"
+                                          Content="Allow playlist expansion"
+                                          Margin="0,6,0,2"
+                                          ToolTip="Disabled by default to avoid accidental large downloads." />
+                                <CheckBox x:Name="UseDownloadArchiveCheckBox"
+                                          Content="Skip previously archived downloads"
+                                          Margin="0,2,0,2"
+                                          ToolTip="Uses yt-dlp download archive caching to avoid repeating completed media." />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,2">
+                                    <Button Content="Open App Data" Click="OpenAppData_Click" />
+                                    <Button Content="Export Diagnostics" Click="ExportDiagnostics_Click" />
+                                </StackPanel>
+                                <TextBlock Text="Cookies file" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Browse" Click="BrowseCookies_Click" />
+                                    <Button DockPanel.Dock="Right" Content="Clear" Click="ClearCookies_Click" />
+                                    <TextBox x:Name="CookiesFileTextBox"
+                                             ToolTip="Optional Netscape cookies.txt file for sites that require signed-in browser cookies." />
+                                </DockPanel>
+                                <TextBlock x:Name="ToolHealthTextBlock" Text="Not checked" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <DataGrid x:Name="DownloadsGrid"
+                      Grid.Row="1"
+                      Margin="0,52,0,16"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      SelectionMode="Extended"
+                      SelectionChanged="DownloadsGrid_SelectionChanged"
+                      GridLinesVisibility="Horizontal"
+                      RowHeight="78"
+                      Background="White"
+                      BorderBrush="#D7DCE2"
+                      BorderThickness="1"
+                      ContextMenu="{StaticResource DownloadRowMenu}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Preview" Width="92">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Width="72" Height="48" Background="#E5E7EB" CornerRadius="4" ClipToBounds="True">
+                                    <Image Source="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+                    <DataGridTextColumn Header="Platform" Binding="{Binding Platform}" Width="110" />
+                    <DataGridTextColumn Header="Duration" Binding="{Binding DurationText}" Width="90" />
+                    <DataGridTextColumn Header="Est. Size" Binding="{Binding EstimatedSizeText}" Width="95" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
+                    <DataGridTextColumn Header="Attempts" Binding="{Binding AttemptCount}" Width="82" />
+                    <DataGridTemplateColumn Header="Progress" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ProgressBar Value="{Binding Progress}" Maximum="100" Height="16" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Speed" Binding="{Binding Speed}" Width="90" />
+                    <DataGridTextColumn Header="ETA" Binding="{Binding Eta}" Width="70" />
+                    <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="2*" />
+                    <DataGridTextColumn Header="Last Error" Binding="{Binding LastError}" Width="180" />
+                    <DataGridTextColumn Header="Output" Binding="{Binding OutputPath}" Width="220" />
+                    <DataGridTextColumn Header="URL" Binding="{Binding Url}" Width="220" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <DockPanel Grid.Row="1" Margin="0,16,0,0" VerticalAlignment="Top">
+                <Button DockPanel.Dock="Right" Content="Reset" Click="ResetFilters_Click" />
+                <ComboBox x:Name="StatusFilterComboBox"
+                          DockPanel.Dock="Right"
+                          Width="145"
+                          Margin="4"
+                          MinHeight="34"
+                          SelectionChanged="Filter_Changed">
+                    <ComboBoxItem Content="All" IsSelected="True" />
+                    <ComboBoxItem Content="Queued" />
+                    <ComboBoxItem Content="Ready" />
+                    <ComboBoxItem Content="Active" />
+                    <ComboBoxItem Content="Paused" />
+                    <ComboBoxItem Content="Stopped" />
+                    <ComboBoxItem Content="Completed" />
+                    <ComboBoxItem Content="Failed" />
+                    <ComboBoxItem Content="Skipped" />
+                    <ComboBoxItem Content="Finished" />
+                    <ComboBoxItem Content="Problem" />
+                </ComboBox>
+                <TextBox x:Name="SearchTextBox"
+                         MinHeight="34"
+                         TextChanged="Filter_Changed"
+                         ToolTip="Search title, platform, URL, or message." />
+            </DockPanel>
+
+            <StatusBar Grid.Row="2">
+                <StatusBarItem>
+                    <TextBlock x:Name="StatusTextBlock" Text="Ready" />
+                </StatusBarItem>
+                <Separator />
+                <StatusBarItem>
+                    <TextBlock x:Name="QueueSummaryTextBlock" Text="Total 0" />
+                </StatusBarItem>
+            </StatusBar>
+        </Grid>
+    </DockPanel>
+</Window>
